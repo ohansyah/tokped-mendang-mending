@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Tokped Mendang Mending",
+  "version": "1.0.0",
+  "description": "Tokopedia product listing untuk mempermudah pembandingkan produk",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://*.tokopedia.com/*",
+    "https://tokopedia.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.tokopedia.com/*",
+        "https://tokopedia.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["overlay.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Tokped Mendang Mending"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; img-src 'self' https://*.tokopedia-static.net https://*.tokopedia.net https://*.tokopedia.com https://*.toped.net data:; script-src 'self'; style-src 'self' 'unsafe-inline';"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

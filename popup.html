@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tokped Mendang Mending</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f4f6f8;
+      color: #1a1a2e;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #00880e, #00AA5B);
+      padding: 16px 32px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .header-title h1 { font-size: 18px; font-weight: 700; }
+    .header-title p  { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+    .header-actions  { display: flex; gap: 8px; flex-shrink: 0; }
+
+    /* ── Content area ── */
+    .content {
+      padding: 24px 32px;
+      overflow-x: auto;
+    }
+
+    /* ── Table ── */
+    #product-list {
+      width: 100%;
+      min-width: 980px;
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid #e8e8e8;
+      overflow: hidden;
+    }
+
+    .list-header, .product-item {
+      display: grid;
+      grid-template-columns: 110px minmax(100px,140px) minmax(130px,1fr) minmax(85px,115px) 80px 70px 70px minmax(90px,130px) minmax(110px,auto);
+      align-items: center;
+      gap: 0;
+    }
+
+    .list-header {
+      background: #f4f6f8;
+      border-bottom: 2px solid #e8e8e8;
+      padding: 0;
+    }
+    .list-header > div {
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #888;
+    }
+    .list-header > div[data-sort] { cursor: pointer; user-select: none; display: flex; align-items: center; justify-content: space-between; gap: 2px; }
+    .list-header > div:nth-child(5),
+    .list-header > div:nth-child(6),
+    .list-header > div:nth-child(7) { justify-content: center; }
+    .list-header > div[data-sort]:hover { color: #555; background: #eceef0; }
+    .list-header > div.sort-active { color: #00880e; }
+    .sort-icon { color: #bbb; font-size: 9px; flex-shrink: 0; }
+    .list-header > div.sort-active .sort-icon { color: #00880e; }
+
+    .product-item {
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+      transition: background 0.1s;
+      min-height: 60px;
+    }
+    .product-item:last-child { border-bottom: none; }
+    .product-item:hover { background: #f9fffe; }
+
+    .product-item > div {
+      padding: 11px 14px;
+      font-size: 13px;
+      overflow: hidden;
+    }
+
+    .item-store {
+      font-size: 12px;
+      color: #00880e;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-thumb {
+      padding: 8px 4px 8px 10px;
+      overflow: visible;
+    }
+    .item-thumb img {
+      width: 90px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #e8e8e8;
+      display: block;
+    }
+    .item-thumb-placeholder {
+      width: 90px;
+      height: 90px;
+      background: #f0f0f0;
+      border-radius: 6px;
+      border: 1px solid #e8e8e8;
+      display: block;
+    }
+    .item-name {
+      font-size: 11px;
+      font-weight: 500;
+      color: #1a1a2e;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .item-price {
+      font-size: 13px;
+      font-weight: 700;
+      color: #00880e;
+      white-space: nowrap;
+    }
+    .item-rating {
+      font-size: 13px;
+      color: #f57f17;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .item-star {
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      color: #555;
+      white-space: nowrap;
+    }
+    .item-star-1 { color: #e53935; }
+    .item-category {
+      font-size: 11px;
+      color: #666;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-date {
+      font-size: 11px;
+      color: #aaa;
+      white-space: nowrap;
+    }
+
+    /* ── Row action buttons ── */
+    .item-actions {
+      display: flex;
+      gap: 4px;
+      padding: 0 8px;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+    .row-btn {
+      border: none;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      white-space: nowrap;
+    }
+    .row-btn:hover { opacity: 0.75; }
+    .btn-detail { background: #e8f5e9; color: #2e7d32; }
+    .btn-remove { background: #fce4ec; color: #c62828; }
+
+    /* ── Detail modal ── */
+    #detail-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(3px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+    #detail-modal.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 18px;
+      width: min(560px, 92vw);
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.22);
+      padding: 28px 30px;
+      position: relative;
+    }
+    #modal-thumb-wrap {
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    #modal-thumb-wrap img {
+      max-width: 180px;
+      max-height: 180px;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid #e8e8e8;
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 18px;
+      background: #f0f0f0;
+      border: none;
+      border-radius: 50%;
+      width: 30px; height: 30px;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: #555;
+    }
+    .modal-close:hover { background: #e0e0e0; }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 18px;
+      padding-right: 32px;
+      line-height: 1.4;
+    }
+    .modal-field {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 13px;
+    }
+    .modal-field:last-of-type { border-bottom: none; }
+    .modal-label {
+      min-width: 110px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #aaa;
+      padding-top: 1px;
+    }
+    .modal-value { color: #1a1a2e; font-weight: 500; }
+    .modal-value.green  { color: #00880e; font-weight: 700; }
+    .modal-value.red    { color: #e53935; font-weight: 700; }
+    .modal-value.amber  { color: #f57f17; font-weight: 600; }
+    .modal-value.danger { color: #c62828; font-weight: 600; }
+    .modal-link {
+      color: #1a73e8;
+      text-decoration: none;
+      word-break: break-all;
+      font-size: 12px;
+    }
+    .modal-link:hover { text-decoration: underline; }
+    .empty {
+      padding: 80px 20px;
+      text-align: center;
+      color: #bbb;
+    }
+    .empty p { font-size: 14px; line-height: 1.8; }
+
+    /* ── Buttons ── */
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { opacity: 0.75; }
+    .btn-open  { background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid rgba(255,255,255,0.5); }
+    .btn-clear { background: #fce4ec; color: #c62828; border: 1.5px solid #f8bbd0; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-title">
+      <h1>🛒 Tokped Mendang Mending</h1>
+      <p>Tokopedia product listing untuk mempermudah pembandingkan produk</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-open" id="btn-goto">Buka Tokopedia</button>
+      <button class="btn btn-clear" id="btn-clear">Hapus Semua</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div id="product-list">
+      <div class="list-header">
+        <div></div>
+        <div data-sort="storeName">Toko<span class="sort-icon"> ↕</span></div>
+        <div data-sort="productName">Produk<span class="sort-icon"> ↕</span></div>
+        <div data-sort="price">Harga<span class="sort-icon"> ↕</span></div>
+        <div data-sort="overallRating">Review<span class="sort-icon"> ↕</span></div>
+        <div data-sort="star1">1★<span class="sort-icon"> ↕</span></div>
+        <div data-sort="star5">5★<span class="sort-icon"> ↕</span></div>
+        <div data-sort="kategori">Kategori<span class="sort-icon"> ↕</span></div>
+        <div>Aksi</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal">
+    <div class="modal-box">
+      <button class="modal-close" id="modal-close">×</button>
+      <div id="modal-thumb-wrap"></div>
+      <div class="modal-title" id="modal-name"></div>
+      <div class="modal-field"><div class="modal-label">Toko</div><div class="modal-value green" id="modal-store"></div></div>
+      <div class="modal-field"><div class="modal-label">Kategori</div><div class="modal-value" id="modal-kategori"></div></div>
+      <div class="modal-field"><div class="modal-label">Harga</div><div class="modal-value red" id="modal-price"></div></div>
+      <div class="modal-field"><div class="modal-label">Rating</div><div class="modal-value amber" id="modal-rating"></div></div>
+      <div class="modal-field"><div class="modal-label">Total Ulasan</div><div class="modal-value" id="modal-reviews"></div></div>
+      <div class="modal-field"><div class="modal-label">Distribusi ★</div><div class="modal-value" id="modal-stars" style="display:flex;gap:8px;flex-wrap:wrap;"></div></div>
+      <div class="modal-field"><div class="modal-label">Diambil</div><div class="modal-value" id="modal-date"></div></div>
+      <div class="modal-field"><div class="modal-label">Link</div><div class="modal-value"><a class="modal-link" id="modal-url" target="_blank" rel="noopener"></a></div></div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
